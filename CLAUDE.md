@@ -15,6 +15,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - またTypeScript、Python、Vue.js、Vuetifyの学習も含む。
 - 個人開発かつ学習を主目的とするため、AWSの利用料は最低限になるような設計を心がける。（発生してもよいが月に1000円以下であることが望ましい。）
 
+## 進め方
+- **好奇心ベースで、動くものを最短で作る。** 要件定義・仕様書・環境整備など「世間的にやっておいた方がいいこと」を先に固めない。実際に触って、何ができて何ができないかを肌感でつかみ、そこから何を作るか考える。
+- いま一番触りたいのは Bedrock と AgentCore。Terraform も理解を深めたい対象なので使ってよい。
+- 見えている課題は、その場その場で解決する。
+- **Claude が最初から全部書いて進めない。** 細かく区切り、「これは何か・なぜやるか」を説明し、開発者が理解・確認してから次へ進む。
+- **変更は関心事の単位でまとめる。** 小さく作って小さくコミットするが、意味のない細かさに刻まない。小さな関心事か大きな関心事かを見極め、1 つの関心事を 1 つの単位（説明・確認・コミット）にする。
+
 ## タスク管理
 - **GitHub Projects**（カンバン）で管理: https://github.com/users/katsuki-ishii/projects/1
 - **進捗状態の正はGitHub Projects**。状態（Todo / In Progress / Done）はProjectsでのみ管理する。
@@ -44,4 +51,5 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - ルートディレクトリのdocsを毎回確認し、実装と各種ルールや要件に不整合が起きないようにする。
 - 小まめにgitへのコミットを行い、コミットメッセージもわかりやすく簡潔に残すこと。
 - 危険な操作（削除・破壊・上書き）は必ず確認を取る。
+- Claude Code のメモリ機能は使わない（情報が古くなり、実態を確かめなくなるため）。ずっと守ることは CLAUDE.md に書き、それ以外は毎回リポジトリ・Issue・git から実態を確かめる。
 - 実行前提が不明な場合、推測で作業せず、**実行前に必ず質問して確認すること**。
