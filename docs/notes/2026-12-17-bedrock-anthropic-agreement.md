@@ -41,6 +41,7 @@ https://aws.amazon.com/contact-us/sales-support/
 | 7 | Marketplace の契約を結べば直る | `list-foundation-model-agreement-offers` → `create-foundation-model-agreement` | 契約は `PENDING` → 約 30 秒で `AVAILABLE`。**しかし呼び出しはまだ同じエラー** |
 | 8 | 反映待ち | 3 分待って再実行 | ❌ まだ同じエラー |
 | 9 | `jp.` プロファイルの振り分け先（大阪）の契約がない | `get-inference-profile` と、大阪リージョンでの `get-foundation-model-availability` | ❌ 外れ。プロファイルは東京・大阪のモデルを束ねており、大阪側も 4 項目すべて揃っていた |
+| 10 | アカウント全体の推論がまだ保留されている | 同じスクリプトで、モデル ID だけ `jp.amazon.nova-2-lite-v1:0`（AWS 自身のモデル。Marketplace を通らない）に差し替えて実行 | ❌ 外れ。**Nova は正常に返事が来た。** 問題は Anthropic のモデル（Marketplace の契約）側に限られる |
 
 ## 原因と解決
 
@@ -49,12 +50,13 @@ https://aws.amazon.com/contact-us/sales-support/
 
 - 最初の呼び出しが、AWS 側の「アカウント確認中」と重なった
 - その影響か、初回呼び出しで自動的に結ばれるはずの Marketplace の契約（agreement）が成立していなかった
-- 手動で契約を結び、`get-foundation-model-availability` では東京・大阪とも 4 項目すべて揃ったが、推論（`bedrock-runtime`）ではまだ使えない
+- 手動で契約を結び、`get-foundation-model-availability` では東京・大阪とも 4 項目すべて揃ったが、推論（`bedrock-runtime`）ではまだ使えない（契約から 15 分以上経っても同じ）
+- Nova は同じ環境・同じ形式のプロファイルで動くので、手元の環境・認証・IAM・アカウント全体は正常
 
 次にやること:
 
-- 時間を置いて（15〜30 分）再実行する
-- だめなら AWS Support（Account and billing、無料）に問い合わせる
+- 翌日（2026-12-18）に再実行する
+- だめなら AWS Support（Account and billing、無料）に問い合わせる。上の「たどった道筋」をそのまま根拠として書く
 
 ## 学んだこと
 
@@ -121,6 +123,11 @@ https://aws.amazon.com/contact-us/sales-support/
   - `boto3.client()` 自体はファクトリー。クラス（`botocore.client.BedrockRuntime`）も、botocore 内の API 定義の JSON から実行時に組み立てられる
 - だから `client` は「API を 1 対 1 で呼ぶ薄い層」で、キー名は `modelId` のように API そのまま
 - 渡すのは Python の dict で、JSON への変換は boto3 がする（dict と JSON は見た目が似ているだけで別物）
+
+### Windows の Python の文字化け
+
+- 出力先がターミナルでないとき（パイプなど）、Windows の Python は既定の文字コード（cp932 = Shift_JIS）で書き出すので、UTF-8 として読むと化ける
+- `PYTHONIOENCODING=utf-8` を付けて実行すると直る
 
 ## 参考
 
