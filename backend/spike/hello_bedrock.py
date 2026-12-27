@@ -1,9 +1,10 @@
-# ローカルから Bedrock（Haiku 5.5）を Converse API で呼ぶ最小のスクリプト（#36）
+# ローカルから Bedrock（Haiku 4.5）を Converse API で呼ぶ最小のスクリプト（#36）
 import boto3
 
 # 推論プロファイルの ID。`jp.` は日本国内（東京・大阪）にリクエストを振り分ける
 # モデルを差し替えるときはここだけ変える
-MODEL_ID = "jp.anthropic.claude-haiku-5-5"
+# Haiku 5.5 はこのアカウントではまだ呼べない（docs/notes/2026-12-17-bedrock-anthropic-agreement.md）
+MODEL_ID = "jp.anthropic.claude-haiku-4-5-20251001-v1:0"
 
 # `bedrock` は管理用（モデル一覧など）、`bedrock-runtime` は推論用（モデルを呼ぶ）
 # 認証情報は ~/.aws の default（IAM ユーザー my-dev）が自動で使われ、SigV4 の署名も裏でしてくれる
