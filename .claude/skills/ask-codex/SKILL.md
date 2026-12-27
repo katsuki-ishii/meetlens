@@ -28,7 +28,7 @@ codex exec -s danger-full-access -o <scratchpad>/codex-answer.md - < <scratchpad
 プロンプトには次を含める。
 
 - 「ファイルは読むだけで変更しないこと」という指示
-- 問いと前提（MeetLens の概要、制約。特に「学習目的の個人開発・AWS 費用は月 1000 円以下」）
+- 問いと前提（MeetLens の概要、制約。特に「学習目的の個人開発・AWS 費用は月 5000 円以内」）
 - 参照してほしいファイルのパス（docs など）
 - 「結論、根拠、懸念点を日本語で簡潔に」という回答形式
 
