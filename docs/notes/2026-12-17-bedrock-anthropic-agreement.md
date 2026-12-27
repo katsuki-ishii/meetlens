@@ -50,7 +50,7 @@ https://aws.amazon.com/contact-us/sales-support/
 
 ## 原因と解決
 
-**5.5 世代は未解決。4.5 / 4.6 世代の Claude は、FTU フォームを出せば使える。** `hello_bedrock.py` は Haiku 4.5 に切り替えた。
+**5.5 世代は未解決。4.5 / 4.6 世代の Claude は、FTU フォームを出せば使える。** `hello_bedrock.py` は Haiku 4.5 に切り替えて確認した（その後、品質を優先して Sonnet 4.6 に変更）。
 
 2026-12-27 に東京リージョンから呼んだ結果（FTU フォームの提出前。4.5 / 4.6 世代は、この後フォームを求められるようになった）:
 
