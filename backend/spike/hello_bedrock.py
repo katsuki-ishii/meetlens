@@ -29,3 +29,4 @@ print(response["output"]["message"]["content"][0]["text"])
 # 課金のもとになるトークン数
 usage = response["usage"]
 print(f"--- 入力 {usage['inputTokens']} トークン / 出力 {usage['outputTokens']} トークン")
+{}
