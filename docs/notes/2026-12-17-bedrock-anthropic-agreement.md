@@ -1,7 +1,7 @@
 # Bedrock で Anthropic のモデル（Haiku 5.5）が呼べなかった件
 
 - 関連: #36（ローカルから Bedrock を呼べるようにする）
-- 状態: **未解決**（2026-12-18 時点）
+- 状態: **5.5 世代は未解決（AWS Support に問い合わせ中）。4.5 / 4.6 世代の Claude は呼べた**（2026-12-27 時点）
 
 ## やろうとしたこと
 
@@ -42,21 +42,34 @@ https://aws.amazon.com/contact-us/sales-support/
 | 8 | 反映待ち | 3 分待って再実行 | ❌ まだ同じエラー |
 | 9 | `jp.` プロファイルの振り分け先（大阪）の契約がない | `get-inference-profile` と、大阪リージョンでの `get-foundation-model-availability` | ❌ 外れ。プロファイルは東京・大阪のモデルを束ねており、大阪側も 4 項目すべて揃っていた |
 | 10 | アカウント全体の推論がまだ保留されている | 同じスクリプトで、モデル ID だけ `jp.amazon.nova-2-lite-v1:0`（AWS 自身のモデル。Marketplace を通らない）に差し替えて実行 | ❌ 外れ。**Nova は正常に返事が来た。** 問題は Anthropic のモデル（Marketplace の契約）側に限られる |
+| 11 | 日数がたてば反映される | 2026-12-27 に再実行 | ❌ 外れ。9 日たっても同じエラー |
+| 12 | Haiku 5.5 だけの問題 | Sonnet 5.5・Opus 5.5 を 1 回ずつ呼ぶ | ❌ 外れ。どちらも同じエラー |
+| 13 | Anthropic のモデル全体が止められている | Haiku 4.5・Sonnet 4.6・Opus 4.6 を 1 回ずつ呼ぶ | ❌ 外れ。**3 つとも正常に返事が来た。** 呼べないのは新しい世代だけ |
 
 ## 原因と解決
 
-**未解決。**
+**5.5 世代は未解決。4.5 / 4.6 世代の Claude なら使える。**
+
+2026-12-27 に東京リージョンから呼んだ結果:
+
+| モデル | 呼び出し | 直後の `agreementAvailability` |
+|---|---|---|
+| Haiku 5.5 | ❌ `not available for this account` | `AVAILABLE`（手動で契約済み） |
+| Sonnet 5.5 / Opus 5.5 | ❌ 同じ | `NOT_AVAILABLE` |
+| Haiku 4.5 / Sonnet 4.6 / Opus 4.6 | ✅ | `NOT_AVAILABLE` |
+
 分かっていること:
 
-- 最初の呼び出しが、AWS 側の「アカウント確認中」と重なった
-- その影響か、初回呼び出しで自動的に結ばれるはずの Marketplace の契約（agreement）が成立していなかった
-- 手動で契約を結び、`get-foundation-model-availability` では東京・大阪とも 4 項目すべて揃ったが、推論（`bedrock-runtime`）ではまだ使えない（契約から 15 分以上経っても同じ）
-- Nova は同じ環境・同じ形式のプロファイルで動くので、手元の環境・認証・IAM・アカウント全体は正常
+- 手元の環境・認証・IAM は正常（同じスクリプトの形で、モデルによって結果が分かれる）
+- 契約の有無は原因ではなさそう（契約済みの Haiku 5.5 が呼べず、未契約と表示されるモデルが呼べた）
+
+推測（AWS の公式な説明は未確認）:
+
+- 新しい世代のモデルは、アカウントごとに利用が絞られている。ほぼ同じ事例の GitHub Issue に、AWS の営業から「アカウントの履歴と利用額に基づいて少しずつ提供している」と返答があった、という報告がある
 
 次にやること:
 
-- 翌日（2026-12-18）に再実行する
-- だめなら AWS Support（Account and billing、無料）に問い合わせる。上の「たどった道筋」をそのまま根拠として書く
+- AWS Support（アカウントと請求）に、制限の有無と、使うための条件を問い合わせた（2026-12-27）。返事が来たら追記する
 
 ## 学んだこと
 
@@ -72,6 +85,8 @@ https://aws.amazon.com/contact-us/sales-support/
 | `authorizationStatus` | アカウントとして使う許可があるか（FTU フォームなど） |
 | `entitlementAvailability` | 使う権利があるか |
 | `agreementAvailability` | Marketplace の契約が成立しているか（`PENDING` / `ERROR` なら理由が入ることがある） |
+
+この 4 項目は、**実際に呼べるかどうかの保証にはならない**。全部揃っていても呼べないモデルと、`agreementAvailability` が `NOT_AVAILABLE` でも呼べるモデルがあった。確かめるには、短い文で 1 回呼ぶのが確実。
 
 ### 料金の構造（オファーの `rateCard` から）
 
@@ -129,9 +144,14 @@ https://aws.amazon.com/contact-us/sales-support/
 - 出力先がターミナルでないとき（パイプなど）、Windows の Python は既定の文字コード（cp932 = Shift_JIS）で書き出すので、UTF-8 として読むと化ける
 - `PYTHONIOENCODING=utf-8` を付けて実行すると直る
 
+### 切り分けは、近いものから順に比べる
+
+最初に比べた Nova は会社が違うので、「Anthropic 側の問題」までしか絞れなかった。同じ Anthropic の別の世代を試して、初めて「新しい世代だけ」と分かった。条件を 1 つだけ変えて比べると、早く絞り込める。
+
 ## 参考
 
 - [Request access to models（AWS 公式）](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html)
 - [Troubleshooting Amazon Bedrock API Error Codes（AWS 公式）](https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html)
 - [Amazon Bedrock の呼び出しで AWS Marketplace のエラーが発生するときの対処方法（クラスメソッド）](https://dev.classmethod.jp/articles/tsnote-bedrock-marketplace-error-solution/)
 - [Operation not allowed: what to check when Amazon Bedrock rejects every model on a new AWS account（AWS Builder Center）](https://builder.aws.com/content/3Ja2R6SM7Ed6S6qYV93iuL3wGvn/operation-not-allowed-what-to-check-when-amazon-bedrock-rejects-every-model-on-a-new-aws-account)
+- [Claude 5 on Amazon Bedrock — every entitlement says yes, the runtime says no（同じ事例の GitHub Issue）](https://github.com/systemaccounting/gradienterp/issues/14)
