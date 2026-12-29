@@ -1,0 +1,17 @@
+[mcp_servers.aws-mcp]
+command = "uvx"
+args = [
+    "mcp-proxy-for-aws-cli@latest",
+    "https://aws-mcp.ap-northeast-1.api.aws/mcp",
+    "--metadata",
+    "AWS_REGION=ap-northeast-1",
+]
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.vuetify]
+url = "https://mcp.vuetifyjs.com/mcp"
+
+[mcp_servers.mdn]
+url = "https://mcp.mdn.mozilla.net/"
