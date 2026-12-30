@@ -14,7 +14,10 @@ This file provides guidance to AI coding agents (Claude Code, Codex) when workin
 - Bedrockやサーバーレスアーキテクチャの学習を主目的としている。
 - またTypeScript、Python、Vue.js、Vuetifyの学習も含む。
 - 個人開発かつ学習を主目的とするため、AWSの利用料は最低限になるような設計を心がける。（発生してもよいが月に5000円以内に収める。）
-- 開発者は Claude Code（Max 20x プラン）と Codex（ChatGPT Pro、月約16,000円のプラン）を契約している。どちらにも月ごとの API クレジットの特典があるが、Bedrock には使えない（2026-12-27 に公式ページで確認。受け取り状況は未確認）。
+- 開発者は Claude Code（月200ドルのプラン）と Codex（ChatGPT Pro、月約16,000円のプラン）を契約している。**どちらも定額の中に、毎月使える API クレジットが付いている**（2026-12-30 に公式ページで確認。受け取り状況は未確認）。使わないともったいないので、LLM の API を使うときは、まずこのクレジットで賄えないかを考える。
+  - **Claude API: 月200ドル分**（[条件](https://support.claude.com/en/articles/17154008)）/ **OpenAI API: 月100ドル分**（[条件](https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions)）。余りは繰り越されず、毎月消える。
+  - Claude のクレジットは Bedrock 経由の利用には使えない（Bedrock は AWS の請求になる）。OpenAI のクレジットは、API キーで使う Codex には使えない。
+  - 使い切ると API が止まる。想定外の請求を防ぐため、自動チャージはオフにしておく。
 
 ## 進め方
 - **好奇心ベースで、動くものを最短で作る。** 要件定義・仕様書・環境整備など「世間的にやっておいた方がいいこと」を先に固めない。実際に触って、何ができて何ができないかを肌感でつかみ、そこから何を作るか考える。
