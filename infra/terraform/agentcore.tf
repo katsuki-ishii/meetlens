@@ -109,3 +109,47 @@ resource "aws_iam_role_policy" "harness" {
   role   = aws_iam_role.harness.id
   policy = data.aws_iam_policy_document.harness_permissions.json
 }
+
+# Harness 本体: モデル・指示・上限をまとめた設定
+resource "aws_bedrockagentcore_harness" "main" {
+  harness_name       = "meetlens_${var.environment}"
+  execution_role_arn = aws_iam_role.harness.arn
+
+  model {
+    bedrock_model_config {
+      model_id   = "jp.anthropic.claude-sonnet-4-6"
+      max_tokens = 200
+    }
+  }
+
+  system_prompt {
+    text = "あなたは会議の改善を手伝うアシスタントです。日本語で簡潔に答えてください。"
+  }
+
+  # 道具と記憶は使わない
+  allowed_tools = []
+  memory {
+    disabled {}
+  }
+
+  # 使いすぎを防ぐ上限
+  max_iterations  = 3
+  timeout_seconds = 60
+
+  environment {
+    agentcore_runtime_environment {
+      # max_lifetime と network_configuration は既定値と同じ。
+      # 省くと AWS プロバイダー 6.75.0 の不具合で apply がエラーになるため書いている
+      lifecycle_configuration {
+        idle_runtime_session_timeout = 60
+        max_lifetime                 = 28800
+      }
+      network_configuration {
+        network_mode = "PUBLIC"
+      }
+    }
+  }
+
+  # 権限が付いてから作る（ロールの参照だけでは、この順番が伝わらない）
+  depends_on = [aws_iam_role_policy.harness]
+}
